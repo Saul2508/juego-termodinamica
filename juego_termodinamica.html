@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equilibrium: El Desafío Termodinámico</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f8ff;
+            color: #333;
+        }
+        h1, h2 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        #presentation-info {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: #eaf2f8;
+            border-radius: 8px;
+            border: 1px solid #d4e6f1;
+        }
+        #presentation-info p {
+            margin: 4px 0;
+            font-size: 16px;
+            color: #566573;
+        }
+        #game-instructions {
+            width: 800px;
+            max-width: 90%;
+            text-align: left;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background-color: #fffbe6;
+            border-radius: 8px;
+            border: 2px solid #f1c40f;
+        }
+        #game-instructions h2 {
+            text-align: center;
+        }
+        #game-instructions ul {
+            padding-left: 20px;
+        }
+        #game-instructions li {
+            margin-bottom: 5px;
+        }
+        #game-container {
+            border: 4px solid #3498db;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            position: relative; /* Needed for modal positioning */
+        }
+        #controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        button {
+            padding: 10px 15px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: none;
+            background-color: #3498db;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        button.active {
+            background-color: #e67e22;
+            box-shadow: 0 0 10px #e67e22;
+        }
+        #mission-text {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #bdc3c7;
+            width: 800px;
+            max-width: 90%;
+            text-align: center;
+            min-height: 150px; /* Para evitar saltos de tamaño */
+        }
+        /* --- Estilos para el Quiz Integrado --- */
+        #quiz-theory {
+            font-style: italic;
+            color: #34495e;
+            margin-bottom: 10px;
+            border-left: 3px solid #3498db;
+            padding-left: 10px;
+        }
+        #quiz-options button {
+            display: inline-block;
+            width: auto;
+            margin: 5px;
+            background-color: #95a5a6;
+        }
+        #hint-button {
+            background-color: #f1c40f;
+            color: #333;
+            margin-top: 10px;
+        }
+        #quiz-hint {
+            color: #e67e22;
+            font-weight: bold;
+        }
+        #quiz-feedback {
+            margin-top: 10px;
+            padding: 8px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        #quiz-feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        #quiz-feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        /* --- Estilos para el Modal de Aplicaciones Reales --- */
+        #real-world-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        #modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 500px;
+            max-width: 90%;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        #close-modal-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #e74c3c;
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        #real-world-image {
+            max-width: 80%;
+            height: auto;
+            max-height: 200px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Desafío Termodinámico</h1>
+    <div id="presentation-info">
+        <p><strong>Estudiante:</strong> Saúl Agudelo Forero</p>
+        <p><strong>Profesor:</strong> Jhonny Orlando Tolosa</p>
+        <p><strong>Materia:</strong> Física II</p>
+    </div>
+
+    <div id="game-instructions">
+        <h2>¿Cómo Jugar?</h2>
+        <p>¡Bienvenido al laboratorio de termodinámica! Tu objetivo es explorar los <strong>5 módulos</strong> usando los botones de abajo para aprender sobre el calor y la temperatura.</p>
+        <ul>
+            <li><strong>Interactúa:</strong> Haz clic en los interruptores y arrastra los objetos para experimentar.</li>
+            <li><strong>Observa:</strong> Fíjate en cómo cambian los colores, temperaturas y gráficos.</li>
+            <li><strong>Conecta:</strong> Haz clic en el botón "Aplicación Real" en cada módulo para ver ejemplos cotidianos.</li>
+            <li><strong>Aprende:</strong> Responde a las preguntas que aparecerán para verificar tu conocimiento.</li>
+            <li><strong>Crea (Módulo 5):</strong> Arrastra herramientas para crear tus experimentos. ¡Haz <strong>doble clic** en los bloques para rotarlos y en la lámpara para encenderla!</li>
+        </ul>
+    </div>
+
+    <div id="mission-text">
+        <h2 id="mission-title">Misión Actual</h2>
+        <div id="mission-content">
+            <p id="mission-description">Instrucciones de la misión aparecerán aquí.</p>
+            
+            <!-- Contenedor para el Quiz, oculto por defecto -->
+            <div id="quiz-content" style="display: none;">
+                <p id="quiz-theory"></p>
+                <p id="quiz-question"></p>
+                <div id="quiz-options"></div>
+                <button id="hint-button">Mostrar Pista</button>
+                <p id="quiz-hint" style="display: none;"></p>
+                <p id="quiz-feedback" style="display: none;"></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="controls">
+        <!-- Los botones de control se crearán con p5.js -->
+    </div>
+
+    <!-- Modal para Aplicaciones Reales -->
+    <div id="real-world-modal" style="display: none;">
+        <div id="modal-content">
+            <button id="close-modal-btn">X</button>
+            <h2>Aplicación Real</h2>
+            <img id="real-world-image" src="" alt="Aplicación del mundo real">
+            <p id="real-world-text"></p>
+        </div>
+    </div>
+    
+    <div id="game-container">
+        <!-- El canvas de p5.js se insertará aquí -->
+    </div>
+    
+    <script>
+        // --- CONFIGURACIÓN GLOBAL DEL JUEGO ---
+        let currentModule = 1;
+        const modules = [1, 2, 3, 4, 5];
+        // Variables para elementos del DOM
+        let missionTitle, missionDescription;
+        let quizContent, quizQuestion, quizOptions, quizFeedback, quizTheory, hintButton, quizHint;
+        let realWorldModal, closeRealWorldModal, realWorldImage, realWorldText;
+        
+        // --- DATOS DE APLICACIONES REALES ---
+        const realWorldData = {
+            1: {
+                image: "https://placehold.co/400x250/89c2d9/ffffff?text=Bebida+alcanzando+equilibrio",
+                text: "<strong>Explicación Teórica: La Ley Cero de la Termodinámica</strong><br>El <strong>equilibrio térmico</strong> es el estado al que tienden dos o más objetos en contacto con diferentes temperaturas. La energía en forma de calor fluye siempre desde el objeto más caliente hacia el más frío. Este proceso continúa hasta que no hay más transferencia neta de calor entre ellos, lo que significa que han alcanzado la misma temperatura. Este principio fundamental se conoce como la Ley Cero de la Termodinámica.<br><br><strong>Aplicación en el Mundo Real:</strong> Un ejemplo clásico es dejar una bebida fría sobre una mesa. La bebida (más fría) absorberá calor del aire circundante (más caliente) hasta que su temperatura se iguale a la del ambiente. Lo mismo ocurre con un termómetro: necesita tiempo para entrar en equilibrio térmico con tu cuerpo y así poder medir tu temperatura corporal real. Es el principio que gobierna desde cómo se enfría una taza de café hasta cómo los sistemas de calefacción calientan una habitación."
+            },
+            2: {
+                image: "https://placehold.co/400x250/e8e8e8/333333?text=Corte+de+un+Termo",
+                text: "<strong>Explicación Teórica: Los Tres Mecanismos</strong><br>El calor se transfiere de tres maneras principales: <strong>Conducción</strong> (transferencia por contacto directo, como el calor que sube por el mango de una sartén), <strong>Convección</strong> (transferencia por el movimiento de fluidos, como el aire caliente que asciende de un calefactor) y <strong>Radiación</strong> (transferencia por ondas electromagnéticas que pueden viajar por el vacío, como el calor del sol).<br><br><strong>Aplicación en el Mundo Real: El Termo</strong><br>Un termo es un ejemplo perfecto de ingeniería para combatir estos tres mecanismos. Sus paredes dobles tienen un vacío entre ellas, lo que minimiza la <strong>conducción</strong> y la <strong>convección</strong> al no haber un medio material. Además, sus superficies internas están plateadas (espejadas) para reflejar la <strong>radiación</strong> térmica de vuelta al líquido, manteniendo así las bebidas calientes por mucho más tiempo."
+            },
+            3: {
+                image: "https://placehold.co/400x250/2980b9/ffffff?text=Olas+del+Mar",
+                text: "<strong>Explicación Teórica</strong><br>El <strong>calor específico</strong> es la propiedad que mide cuánta energía necesita una sustancia para calentarse. El agua tiene un calor específico inusualmente alto debido a los fuertes puentes de hidrógeno que unen sus moléculas. Esto significa que se necesita mucha energía solo para hacer que estas moléculas vibren más rápido y, por lo tanto, aumentar su temperatura.<br><br><strong>Aplicación en el Mundo Real:</strong> En la playa, tanto la arena (con bajo calor específico) como el agua reciben la misma energía del sol. Como la arena necesita poca energía para cambiar su temperatura, se calienta muy rápido. En cambio, el agua puede absorber enormes cantidades de calor sin que su propia temperatura cambie mucho. Este fenómeno es vital: los océanos actúan como <strong>reguladores térmicos</strong> del planeta, absorbiendo calor durante el día y liberándolo lentamente por la noche, lo que evita cambios de temperatura extremos y hace posible la vida."
+            },
+            4: {
+                image: "https://placehold.co/400x250/a9d6e5/014f86?text=Fruta+protegida+por+hielo",
+                text: "<strong>Explicación Teórica: El Calor Latente</strong><br>Cuando una sustancia cambia de fase (de sólido a líquido o de líquido a gas), necesita absorber o liberar una cantidad significativa de energía sin que su temperatura cambie. Esta energía 'oculta' se llama <strong>calor latente</strong>. El calor latente de fusión es la energía necesaria para derretir un sólido, y el calor latente de vaporización es la energía (mucho mayor) necesaria para hervir un líquido. Este principio explica por qué el agua hirviendo se mantiene a 100°C sin importar cuánto calor se le aplique.<br><br><strong>Aplicación en el Mundo Real: Protección de Cultivos</strong><br>Los agricultores rocían sus cultivos con agua cuando se pronostican heladas. A medida que la temperatura desciende a 0°C, el agua en la superficie de la fruta comienza a congelarse. Durante este proceso de congelación, el agua libera su calor latente de fusión. Esta energía liberada calienta la fruta, manteniéndola a 0°C (el punto de congelación) y protegiéndola de temperaturas más bajas que podrían dañar sus células. ¡Es como si el hielo formara un iglú protector que se calienta a sí mismo desde adentro!"
+            }
+        };
+
+
+        // --- DATOS Y VARIABLES DEL QUIZ ---
+        let moduleQuizShown = {};
+        const quizData = {
+            1: [
+                {
+                    theory: "Cuando dos objetos a diferentes temperaturas se tocan, el calor fluye entre ellos hasta que ambos alcanzan una temperatura intermedia.",
+                    question: "Al final del experimento, las temperaturas de los dos bloques se igualaron. Este estado final se conoce como:",
+                    options: ["Congelación", "Equilibrio Térmico", "Punto de Fusión"],
+                    correct: 1, hint: "Es el estado donde ya no hay una transferencia neta de calor entre los objetos.",
+                    feedbackCorrect: "¡Exacto! Los objetos en contacto tienden a igualar sus temperaturas hasta alcanzar el equilibrio.",
+                    feedbackIncorrect: "Casi. El principio que busca igualar temperaturas se llama Equilibrio Térmico."
+                },
+                {
+                    theory: "La energía térmica (calor) siempre se transfiere desde el objeto de mayor temperatura hacia el de menor temperatura.",
+                    question: "Observando las partículas de energía animadas, ¿en qué dirección fluyó el calor?",
+                    options: ["Del bloque frío al caliente", "Del bloque caliente al frío", "En ambas direcciones al mismo tiempo"],
+                    correct: 1, hint: "El bloque rojo empezó con 80°C y el azul con 10°C. ¿Quién le 'dio' calor a quién?",
+                    feedbackCorrect: "¡Correcto! El bloque caliente, al tener más energía, le cede calor al bloque frío.",
+                    feedbackIncorrect: "Recuerda la regla de oro: el calor siempre va de 'más' a 'menos'."
+                },
+                {
+                    theory: "La cantidad de energía que un objeto puede almacenar y transferir depende de su masa. Un objeto más masivo tiene una mayor 'inercia térmica'.",
+                    question: "Si el bloque caliente (80°C) tuviera el doble de masa que el frío (10°C), ¿dónde crees que estaría la temperatura de equilibrio final?",
+                    options: ["Más cerca de 80°C", "Exactamente en medio (45°C)", "Más cerca de 10°C"],
+                    correct: 0, hint: "El objeto con más masa se resiste más a cambiar su temperatura.",
+                    feedbackCorrect: "¡Excelente razonamiento! El bloque más masivo cambiaría menos su temperatura, por lo que el equilibrio estaría más cerca de su temperatura inicial.",
+                    feedbackIncorrect: "Solo sería 45°C si ambos bloques tuvieran la misma masa y material. El más masivo 'gana'."
+                },
+                {
+                    theory: "La velocidad de la transferencia de calor es directamente proporcional a la diferencia de temperatura entre los objetos en contacto.",
+                    question: "Imagina dos escenarios con bloques idénticos. Escenario A: un bloque a 90°C toca uno a 10°C. Escenario B: un bloque a 60°C toca uno a 40°C. ¿En qué escenario la temperatura cambiará más rápidamente al principio?",
+                    options: ["En el Escenario B, porque están más cerca del equilibrio.", "En el Escenario A, porque la diferencia de temperatura es mucho mayor.", "En ambos cambiará a la misma velocidad.", "Es imposible saberlo sin conocer el material."],
+                    correct: 1, hint: "La diferencia de temperatura es el 'motor' que impulsa el calor. ¿Cuál de los dos escenarios tiene un 'motor' más potente?",
+                    feedbackCorrect: "¡Muy bien pensado! Al igual que el agua cae más rápido desde una cascada más alta, el calor se transfiere más rápidamente cuando la 'caída' de temperatura es mayor.",
+                    feedbackIncorrect: "No exactamente. Piensa que la diferencia de temperatura es como la 'presión' que empuja el calor de un lado a otro. A mayor diferencia, mayor 'empuje' inicial."
+                }
+            ],
+            2: [
+                {
+                    theory: "Ciertos tipos de transferencia de calor pueden viajar a través del vacío, como el calor del Sol que nos llega a la Tierra.",
+                    question: "¿Cuál de las tres estaciones utiliza el mismo principio fundamental por el que el Sol calienta la Tierra?",
+                    options: ["La Estación 2 (placa caliente)", "La Estación 1 (lámpara)", "La Estación 3 (cámara de aire)"],
+                    correct: 1, hint: "Piensa en cuál de las estaciones no requiere ni aire ni contacto directo para transferir calor.",
+                    feedbackCorrect: "¡Exacto! La radiación de la lámpara viaja por el espacio igual que la luz del Sol, sin necesidad de contacto."
+                },
+                {
+                    theory: "Los materiales metálicos son conocidos por ser buenos 'conductores' del calor, permitiendo que la energía térmica viaje a través de ellos.",
+                    question: "Si la barra de metal en la Estación 2 fuera reemplazada por una barra de madera (un mal conductor), ¿qué pasaría con la temperatura de Voltio al tocarla?",
+                    options: ["Se calentaría mucho más rápido", "No se calentaría en absoluto", "Se calentaría mucho más lento"],
+                    correct: 2, hint: "La madera es un aislante, ¿ayuda o dificulta el paso del calor?",
+                    feedbackCorrect: "¡Muy bien! La madera, al ser un mal conductor (aislante), transferiría el calor mucho más lentamente."
+                },
+                {
+                    theory: "Cuando un fluido (como el aire o el agua) se calienta, se vuelve menos denso y tiende a subir, creando corrientes de circulación.",
+                    question: "El movimiento del aire caliente en la Estación 3 es similar al fenómeno que causa...",
+                    options: ["...que una sartén se caliente en la estufa.", "...el viento y las corrientes oceánicas.", "...que nos quememos al tocar algo caliente."],
+                    correct: 1, hint: "Piensa en un fenómeno a gran escala en la naturaleza donde el aire y el agua se mueven debido a diferencias de temperatura.",
+                    feedbackCorrect: "¡Excelente conexión! Las corrientes de convección son responsables de grandes fenómenos climáticos como el viento."
+                },
+                {
+                    theory: "La sensación de 'frío' o 'calor' no solo depende de la temperatura de un objeto, sino de qué tan rápido transfiere calor hacia o desde nuestra piel. Esto está determinado por su conductividad térmica.",
+                    question: "En una habitación a 20°C, tocas un objeto de metal y uno de madera. Ambos están a 20°C, pero el metal se siente mucho más frío. ¿Por qué?",
+                    options: ["El metal es un buen conductor y 'roba' el calor de tu mano rápidamente.", "El metal siempre tiene una temperatura interna más baja que la madera.", "La madera es mejor para absorber el 'frío' del aire.", "El metal refleja el frío hacia tu mano por radiación."],
+                    correct: 0, hint: "La clave no es la temperatura de los objetos, sino su habilidad para mover el calor.",
+                    feedbackCorrect: "¡Exacto! Tu mano está más caliente que los objetos. El metal, al ser un gran conductor, le quita calor a tu piel muy rápido, creando la sensación de frío.",
+                    feedbackIncorrect: "Recuerda que ambos objetos están a la misma temperatura. La diferencia está en cómo interactúan con el calor de tu mano."
+                }
+            ],
+            3: [
+                {
+                    theory: "Has observado que, con el mismo calor, diferentes sustancias se calientan a diferentes velocidades.",
+                    question: "Según lo que viste en el gráfico, ¿qué sustancia se calentó más rápido?",
+                    options: ["El Agua (línea azul)", "El Hierro (línea roja)", "Ambas se calentaron igual"],
+                    correct: 1, hint: "Una línea más empinada en el gráfico significa un cambio de temperatura más rápido.",
+                    feedbackCorrect: "¡Correcto! La línea roja del hierro subió mucho más rápido que la del agua.",
+                    feedbackIncorrect: "Fíjate bien en la inclinación de las líneas. Una sube mucho más verticalmente que la otra."
+                },
+                {
+                    theory: "La propiedad que mide cuánta energía necesita una sustancia para calentarse se llama 'calor específico'. Una sustancia que se calienta lentamente tiene un calor específico ALTO.",
+                    question: "Basado en tu observación, ¿qué puedes concluir sobre el calor específico del agua comparado con el del hierro?",
+                    options: ["El agua tiene un calor específico más bajo", "Tienen el mismo calor específico", "El agua tiene un calor específico más alto"],
+                    correct: 2, hint: "El agua tardó más en calentarse, por lo que necesita más energía. ¿Eso significa un calor específico alto o bajo?",
+                    feedbackCorrect: "¡Excelente conclusión! El agua necesita mucha energía para calentarse, por lo que su calor específico es muy alto.",
+                    feedbackIncorrect: "Recuerda: Lento para calentar = Alto calor específico."
+                },
+                {
+                    theory: "El alto calor específico del agua tiene grandes implicaciones en el mundo real, como en la regulación del clima.",
+                    question: "¿Por qué las ciudades costeras suelen tener climas más moderados (menos extremos) que las ciudades del interior?",
+                    options: ["Porque el agua del mar refleja más luz solar.", "Porque el agua actúa como un regulador de temperatura.", "Porque la brisa marina siempre es fría."],
+                    correct: 1, hint: "Piensa en la simulación. ¿Qué sustancia se resistió más a cambiar su temperatura? El océano hace lo mismo a gran escala.",
+                    feedbackCorrect: "¡Exacto! El océano absorbe una inmensa cantidad de calor en verano y la libera lentamente en invierno, suavizando las temperaturas durante todo el año.",
+                    feedbackIncorrect: "No exactamente. La clave está en la inmensa capacidad del agua para almacenar energía térmica gracias a su alto calor específico."
+                },
+                {
+                    theory: "Para que una sustancia con alto calor específico (agua) y una con bajo calor específico (hierro) aumenten su temperatura en la misma cantidad, deben recibir diferentes cantidades de energía.",
+                    question: "Para que 1 kg de agua y 1 kg de hierro suban su temperatura en exactamente 10°C, ¿cuál necesitaría recibir MÁS energía?",
+                    options: ["El hierro", "El agua", "Ambos necesitarían la misma energía"],
+                    correct: 1, hint: "Recuerda la definición: un alto calor específico significa que se necesita MUCHA energía para un pequeño cambio de temperatura.",
+                    feedbackCorrect: "¡Perfecto! El agua, con su calor específico casi 10 veces mayor, necesitaría muchísima más energía que el hierro para lograr el mismo cambio de temperatura.",
+                    feedbackIncorrect: "Al contrario. La sustancia que se calienta más lentamente (el agua) es la que necesita más energía para un cambio de temperatura determinado."
+                }
+            ],
+            4: [
+                {
+                    theory: "Durante un cambio de fase (como derretirse o hervir), la energía térmica añadida se usa para cambiar el estado de la materia, no para aumentar su temperatura.",
+                    question: "En el gráfico, la temperatura se detuvo en 0°C mientras el hielo se derretía. La energía añadida durante ese tiempo se llama:",
+                    options: ["Energía Cinética", "Calor Específico", "Calor Latente"],
+                    correct: 2, hint: "Es una energía 'oculta' que no se refleja en el termómetro.",
+                    feedbackCorrect: "¡Perfecto! El calor latente es la energía que se usa para cambiar de fase.",
+                    feedbackIncorrect: "Pista: es una energía 'oculta' que no cambia la temperatura, solo el estado."
+                },
+                {
+                    theory: "El calor latente de vaporización (hervir) es mucho mayor que el de fusión (derretir) para la mayoría de las sustancias, incluida el agua.",
+                    question: "En el gráfico, ¿qué meseta (tramo plano) fue más larga, la de 0°C o la de 100°C?",
+                    options: ["La de 0°C (fusión)", "La de 100°C (vaporización)", "Ambas fueron iguales"],
+                    correct: 1, hint: "Convertir agua en vapor requiere romper completamente las fuerzas entre moléculas, lo que necesita muchísima energía.",
+                    feedbackCorrect: "¡Buena observación! Se necesita mucha más energía para hervir el agua que para derretir el hielo.",
+                    feedbackIncorrect: "Mira de nuevo el gráfico que se generó. Una de las pausas fue significativamente más larga."
+                },
+                {
+                    theory: "Durante un cambio de fase, la energía añadida no aumenta la energía cinética de las moléculas (temperatura), sino su energía potencial al romper enlaces.",
+                    question: "Durante la fusión (tramo a 0°C), se aplica calor pero la temperatura no sube. ¿En qué se invierte esa energía?",
+                    options: ["Se usa para romper la estructura cristalina del hielo.", "Se convierte en luz y se pierde.", "Aumenta la masa de las moléculas de agua.", "La energía se destruye temporalmente."],
+                    correct: 0, hint: "La temperatura mide el movimiento (energía cinética). Si no cambia, la energía debe estar afectando la estructura de las moléculas.",
+                    feedbackCorrect: "¡Exacto! La energía se invierte en romper los enlaces que mantienen el hielo sólido, convirtiéndose en energía potencial.",
+                    feedbackIncorrect: "Recuerda que la energía no se crea ni se destruye. Debe estar transformándose en algo dentro del sistema."
+                },
+                {
+                    theory: "El calor latente de vaporización es muy alto, lo que significa que el vapor libera mucha energía al condensarse.",
+                    question: "Si te expusieras a 1 gramo de vapor a 100°C y a 1 gramo de agua líquida a 100°C, ¿cuál causaría una quemadura más grave?",
+                    options: ["El agua líquida, por ser más densa.", "Ambos causarían la misma quemadura.", "El vapor, porque libera su enorme calor latente al condensarse.", "El vapor, porque está a mayor presión."],
+                    correct: 2, hint: "Piensa que el vapor, al tocar tu piel, primero debe convertirse en líquido antes de empezar a enfriarse.",
+                    feedbackCorrect: "¡Correcto! El vapor no solo está a 100°C, sino que libera una masiva cantidad de energía (calor latente) al pasar a estado líquido, lo que causa una quemadura mucho más severa.",
+                    feedbackIncorrect: "Aunque ambos están a la misma temperatura, uno de los dos estados contiene una gran cantidad de energía 'oculta' lista para ser liberada."
+                }
+            ]
+        };
+
+        // --- VARIABLES DE ESTADO DE LOS MÓDULOS ---
+        // Módulo 1
+        let hotBlock, coldBlock, heatParticles1;
+        
+        // Módulo 2
+        let voltio2, heatLamp, heatPlate, convectionBox;
+        
+        // Módulo 3
+        let ollaAgua, ollaHierro, estufaGeneral, tempHistoryAgua, tempHistoryHierro;
+        
+        // Módulo 4
+        let hielo, energiaTotal, calentando, tempHistory, molecules;
+        
+        // Módulo 5 (Sandbox)
+        let sandboxObjects, toolboxItems, draggingItem, draggedSandboxObject;
+        const challengeCards = [
+            "Desafío del Aislante Perfecto: Protege un bloque frío (10°C). Rodéalo con bloques de madera y coloca un bloque caliente tocando la barrera. ¿Qué tan bien mantiene el frío? Ahora, repite usando metal en vez de madera y compara.",
+            "Desafío de Calentamiento Eficiente: Calienta un bloque de metal de 20°C a 50°C lo más rápido posible. ¿Es mejor la conducción (con un bloque caliente) o la radiación (con la lámpara)? ¡Intenta combinar ambos métodos!",
+            "El Puente Térmico: Coloca un bloque caliente y uno frío a distancia. Usa un bloque de metal para conectarlos como un 'puente' y mide qué tan rápido se igualan. ¿Qué pasa si el puente es de madera?",
+            "Escudo Anti-Radiación: ¡Protege a Voltio! Coloca la lámpara encendida cerca de él. Ahora, usa los otros bloques para construirle un escudo. ¿Qué material bloquea mejor el calor de la radiación, la madera o el metal?",
+            "Diseño de un Disipador: Un objeto caliente necesita enfriarse. Coloca un bloque caliente en el centro y rodéalo con bloques de metal fríos tocándolo. ¿Cuánto más rápido se enfría en comparación a dejarlo solo en el aire?",
+            "Equilibrio Complejo: Crea un sistema estable. Pon un bloque caliente en un lado, uno frío en el otro, y conecta ambos con una cadena de bloques de madera y metal. ¿Puedes predecir la temperatura de los bloques intermedios?"
+        ];
+        let currentChallenge = 0;
+        
+        // Botones comunes
+        const realWorldButton = {x: 150, y: 555, w: 160, h: 40, label: "Aplicación Real"};
+        const resetButton = { x: 400, y: 555, w: 160, h: 40, label: "Reiniciar" };
+        const checkButton = { x: 650, y: 555, w: 160, h: 40, label: "Verificar Aprendizaje" };
+        // Se ajustó la posición del botón para dar más espacio al texto del desafío.
+        const challengeButton = {x: 690, y: 55, w: 160, h: 40, label: "Nuevo Desafío"};
+
+        // --- FUNCIÓN SETUP DE P5.JS ---
+        function setup() {
+            let canvas = createCanvas(800, 600);
+            canvas.parent('game-container');
+            // Desactivar menú contextual del clic derecho en el canvas
+            canvas.elt.addEventListener("contextmenu", (e) => e.preventDefault());
+            
+            // Seleccionar elementos del DOM una sola vez
+            missionTitle = select('#mission-title');
+            missionDescription = select('#mission-description');
+            quizContent = select('#quiz-content');
+            quizTheory = select('#quiz-theory');
+            quizQuestion = select('#quiz-question');
+            quizOptions = select('#quiz-options');
+            quizFeedback = select('#quiz-feedback');
+            hintButton = select('#hint-button');
+            quizHint = select('#quiz-hint');
+            realWorldModal = select('#real-world-modal');
+            closeRealWorldModal = select('#close-modal-btn');
+            realWorldImage = select('#real-world-image');
+            realWorldText = select('#real-world-text');
+            
+            // Asignar eventos a los botones del DOM
+            hintButton.mousePressed(() => quizHint.show());
+            closeRealWorldModal.mousePressed(hideRealWorldApp);
+
+            // Crear botones de Módulos
+            modules.forEach(m => {
+                let btn = createButton(`Módulo ${m}`);
+                btn.parent('controls');
+                btn.mousePressed(() => changeModule(m));
+                btn.addClass(`module-btn-${m}`);
+            });
+            
+            // Inicializar el estado del primer módulo
+            setupToolbox();
+            changeModule(1);
+        }
+        
+        // --- BUCLE PRINCIPAL DE DIBUJO ---
+        function draw() {
+            switch(currentModule) {
+                case 1: runModule1(); break;
+                case 2: runModule2(); break;
+                case 3: runModule3(); break;
+                case 4: runModule4(); break;
+                case 5: runModule5(); break;
+            }
+        }
+
+        // --- LÓGICA DEL QUIZ ---
+        function showQuiz(moduleNum, qIndex) {
+            let data = quizData[moduleNum][qIndex];
+            missionTitle.html(`Pregunta de Refuerzo ${qIndex + 1}/${quizData[moduleNum].length}`);
+            missionDescription.hide();
+            
+            quizTheory.html(`<strong>Teoría:</strong> ${data.theory}`);
+            quizQuestion.html(data.question);
+            quizHint.html(`<strong>Pista:</strong> ${data.hint}`).hide();
+            
+            quizOptions.html(''); // Limpiar opciones anteriores
+            data.options.forEach((option, index) => {
+                let btn = createButton(option);
+                btn.parent(quizOptions);
+                btn.mousePressed(() => checkAnswer(moduleNum, qIndex, index));
+            });
+            
+            quizFeedback.hide();
+            quizContent.show();
+        }
+
+        function checkAnswer(moduleNum, qIndex, selectedIndex) {
+            let data = quizData[moduleNum][qIndex];
+            if (selectedIndex === data.correct) {
+                quizFeedback.html(data.feedbackCorrect);
+                quizFeedback.removeClass('incorrect').addClass('correct');
+                
+                // Si hay más preguntas, mostrar el botón para la siguiente
+                if (qIndex + 1 < quizData[moduleNum].length) {
+                    quizOptions.html(''); // Limpiar botones de respuesta
+                    let nextBtn = createButton('Siguiente Pregunta →');
+                    nextBtn.parent(quizOptions);
+                    nextBtn.style('background-color', '#2ecc71');
+                    nextBtn.mousePressed(() => showQuiz(moduleNum, qIndex + 1));
+                } else {
+                    quizOptions.html('<p>¡Módulo completado con éxito!</p>');
+                }
+
+            } else {
+                quizFeedback.html(data.feedbackIncorrect);
+                quizFeedback.removeClass('correct').addClass('incorrect');
+            }
+            quizFeedback.show();
+        }
+        
+        // --- LÓGICA DE GESTIÓN DE MÓDULOS ---
+        function changeModule(moduleNum) {
+            currentModule = moduleNum;
+            resetAllModules(); // Llama a una función centralizada para reiniciar
+            
+            // Actualizar el botón activo
+            selectAll('button').forEach(btn => btn.removeClass('active'));
+            select(`.module-btn-${moduleNum}`).addClass('active');
+
+            quizContent.hide();
+            missionDescription.show();
+            
+             switch(moduleNum) {
+                case 1:
+                    missionTitle.html('Módulo 1: Equilibrio Térmico');
+                    missionDescription.html('Arrastra el bloque azul o el rojo para que se toquen. Observa cómo fluye el calor y las temperaturas se igualan. Cuando estés listo, haz clic en "Verificar Aprendizaje".');
+                    break;
+                case 2:
+                    missionTitle.html('Módulo 2: Transferencia de Calor');
+                    missionDescription.html('Hay tres formas de transferir calor. Arrastra a Voltio y usa los interruptores para descubrir cómo funciona cada estación. Usa "Reiniciar" para empezar de nuevo. Cuando estés listo, haz clic en "Verificar Aprendizaje".');
+                    break;
+                case 3:
+                    missionTitle.html('Módulo 3: Calor Específico');
+                    missionDescription.html('Usa el "Interruptor" para calentar ambas ollas. Observa el gráfico para ver cuál se calienta más rápido. Cuando estés listo, haz clic en "Verificar Aprendizaje".');
+                    break;
+                case 4:
+                    missionTitle.html('Módulo 4: Cambios de Fase');
+                    missionDescription.html('Haz clic en "Aplicar Calor" para iniciar la simulación. Observa el gráfico y la vista molecular para entender qué pasa. Usa "Reiniciar" para probar de nuevo.');
+                    break;
+                case 5:
+                    missionTitle.html('Módulo 5: Laboratorio Libre');
+                    missionDescription.html('¡Es hora de experimentar! Arrastra herramientas desde el panel izquierdo. Haz doble clic en los bloques para rotarlos y en la lámpara para encenderla/apagarla. Arrastra un objeto de vuelta a la caja para eliminarlo. Haz clic en "Nuevo Desafío" para obtener ideas.');
+                    break;
+            }
+        }
+
+        function resetAllModules() {
+            resetModule1State();
+            resetModule2State();
+            resetModule3State();
+            resetModule4State();
+            resetModule5State();
+            moduleQuizShown = {}; // Reinicia el estado de todos los quizzes
+        }
+
+        // --- FUNCIONES DE REINICIO DE ESTADO POR MÓDULO ---
+        function resetModule1State() {
+            hotBlock = { x: 150, y: 250, w: 100, h: 100, temp: 80, dragging: false, offsetX: 0, offsetY: 0 };
+            coldBlock = { x: 550, y: 250, w: 100, h: 100, temp: 10, dragging: false, offsetX: 0, offsetY: 0 };
+            heatParticles1 = [];
+        }
+
+        function resetModule2State() {
+            voltio2 = { x: 400, y: 100, size: 40, temp: 15, dragging: false };
+            heatLamp = { x: 155, y: 450, on: false };
+            heatPlate = { x: 400, y: 450, on: false, rodTemp: 20 };
+            convectionBox = { x: 660, y: 275, heaterOn: false, particles: []};
+            for(let i = 0; i < 50; i++) {
+                convectionBox.particles.push(createVector(random(convectionBox.x - 80, convectionBox.x + 80), random(120, 430)));
+            }
+        }
+
+        function resetModule3State() {
+            ollaAgua = { x: 200, y: 150, temp: 20, specificHeat: 4.186 };
+            ollaHierro = { x: 600, y: 150, temp: 20, specificHeat: 0.450 };
+            estufaGeneral = { x: 400, y: 555, w: 160, h: 40, on: false, label: "Interruptor"};
+            tempHistoryAgua = [];
+            tempHistoryHierro = [];
+        }
+        
+        function resetModule4State() {
+            hielo = { temp: -20, estado: 'hielo' };
+            energiaTotal = 0; 
+            tempHistory = []; 
+            calentando = false;
+            setupMolecules();
+        }
+
+        function resetModule5State() {
+            sandboxObjects = [];
+            draggingItem = null;
+            draggedSandboxObject = null;
+        }
+
+        // --- MÓDULO 1: LÓGICA Y DIBUJO ---
+        function runModule1() {
+            background(230);
+            let touching = isOverlapping(hotBlock, coldBlock);
+            
+            if (touching && hotBlock.temp > coldBlock.temp) {
+                let tempDiff = hotBlock.temp - coldBlock.temp;
+                let transferRate = tempDiff * 0.005;
+                hotBlock.temp -= transferRate;
+                coldBlock.temp += transferRate;
+
+                // Crear partículas de calor
+                if (frameCount % 5 == 0) {
+                    let startX = hotBlock.x > coldBlock.x ? hotBlock.x - hotBlock.w/2 : hotBlock.x + hotBlock.w/2;
+                    heatParticles1.push({
+                        x: startX, startX: startX, y: random(hotBlock.y-hotBlock.h/2, hotBlock.y + hotBlock.h/2)
+                    });
+                }
+            }
+
+            // Mover y eliminar partículas de calor
+            for (let i = heatParticles1.length - 1; i >= 0; i--) {
+                let p = heatParticles1[i];
+                p.x += (hotBlock.x > coldBlock.x ? -2 : 2);
+                if (abs(p.x - p.startX) > 15) {
+                    heatParticles1.splice(i, 1);
+                }
+            }
+            
+            // Dibujar elementos
+            drawBlock({ ...hotBlock, angle: 0 }, color(255, 100, 100));
+            drawBlock({ ...coldBlock, angle: 0 }, color(100, 100, 255));
+            drawTempBar(hotBlock, 50, 50, "Bloque Caliente");
+            drawTempBar(coldBlock, 450, 50, "Bloque Frío");
+            
+            fill(200); stroke(100); rect(0, 515, width, 85);
+            drawSwitch(realWorldButton.x, realWorldButton.y, false, realWorldButton.label);
+            drawSwitch(resetButton.x, resetButton.y, false, resetButton.label);
+            drawSwitch(checkButton.x, checkButton.y, false, checkButton.label);
+
+            noStroke(); fill(255, 150, 0);
+            heatParticles1.forEach(p => ellipse(p.x, p.y, 10, 10));
+
+            // Mensaje de equilibrio
+            if (touching && abs(hotBlock.temp - coldBlock.temp) < 0.5) {
+                fill(0, 150, 0); textAlign(CENTER, CENTER); textSize(32);
+                text("¡Equilibrio Térmico Alcanzado!", width / 2, height / 2);
+            }
+        }
+
+        // --- MÓDULO 2: LÓGICA Y DIBUJO ---
+        function runModule2() {
+            background(200);
+            // Dibujar Estaciones
+            drawRadiationStation();
+            drawConductionStation();
+            drawConvectionStation();
+            
+            // Dibujar a Voltio
+            drawVoltio(voltio2.x, voltio2.y, voltio2.temp);
+            
+            // Dibujar controles en la parte inferior
+            fill(200); stroke(100); rect(0, 515, width, 85);
+            drawSwitch(realWorldButton.x, realWorldButton.y, false, realWorldButton.label);
+            drawSwitch(resetButton.x, resetButton.y, false, resetButton.label);
+            drawSwitch(checkButton.x, checkButton.y, false, checkButton.label);
+        }
+        
+        // --- MÓDULO 3: LÓGICA Y DIBUJO ---
+        function runModule3() {
+            background(230);
+            if (estufaGeneral.on) {
+                // El agua se calienta más lento debido a su mayor calor específico
+                ollaAgua.temp += 10 / ollaAgua.specificHeat;
+                // El hierro se calienta más rápido
+                ollaHierro.temp += 10 / ollaHierro.specificHeat;
+
+                // Guardar historial para el gráfico
+                if (frameCount % 5 == 0) {
+                   tempHistoryAgua.push(ollaAgua.temp);
+                   tempHistoryHierro.push(ollaHierro.temp);
+                   if (tempHistoryAgua.length > 300) { // Limitar el historial
+                       tempHistoryAgua.shift();
+                       tempHistoryHierro.shift();
+                   }
+                }
+            }
+            
+            // Dibujar elementos
+            drawOlla(ollaAgua.x, ollaAgua.y, ollaAgua.temp, "Agua", estufaGeneral.on);
+            drawOlla(ollaHierro.x, ollaHierro.y, ollaHierro.temp, "Hierro", estufaGeneral.on);
+            drawEstufa(ollaAgua.x, ollaAgua.y+60, estufaGeneral.on);
+            drawEstufa(ollaHierro.x, ollaHierro.y+60, estufaGeneral.on);
+            
+            fill(200); stroke(100); rect(0, 515, width, 85);
+            // Se rediseñó la disposición de los botones para evitar la superposición y mejorar la claridad.
+            drawSwitch(150, 555, false, "Aplicación Real");
+            drawSwitch(325, 555, false, "Reiniciar");
+            drawSwitch(500, 555, estufaGeneral.on, "Interruptor");
+            drawSwitch(675, 555, false, "Verificar Aprendizaje");
+            
+            drawComparisonGraph(150, 450, 500, 200, tempHistoryAgua, tempHistoryHierro);
+        }
+
+        // --- MÓDULO 4: LÓGICA Y DIBUJO ---
+        function runModule4() {
+            background(240, 248, 255);
+            if (calentando) {
+                energiaTotal += 350; // Aumentar la energía añadida
+                // Lógica de cambio de estado
+                if (hielo.estado === 'hielo' && hielo.temp < 0) { hielo.temp += 1; } 
+                else if (hielo.estado === 'hielo' && hielo.temp >= 0) { hielo.estado = 'fusion'; energiaTotal = 0; } 
+                else if (hielo.estado === 'fusion' && energiaTotal > 33400) { hielo.estado = 'agua'; energiaTotal = 0; } 
+                else if (hielo.estado === 'agua' && hielo.temp < 100) { hielo.temp += 1; } 
+                else if (hielo.estado === 'agua' && hielo.temp >= 100) { hielo.estado = 'ebullicion'; energiaTotal = 0; } 
+                else if (hielo.estado === 'ebullicion' && energiaTotal > 226000) { hielo.estado = 'vapor'; energiaTotal = 0; } 
+                else if (hielo.estado === 'vapor' && hielo.temp < 120) { hielo.temp += 1; }
+            }
+            if (frameCount % 2 == 0 && calentando) {
+                tempHistory.push(hielo.temp);
+                if (tempHistory.length > 400) { tempHistory.shift(); }
+            }
+            
+            // Dibujar
+            updateMolecules();
+            drawBeakerWithMolecules();
+            drawTempGraph(450, 500, tempHistory);
+            drawTempBar(hielo, 10, 10, "Temperatura");
+
+            fill(200); stroke(100); rect(0, 515, width, 85);
+            drawSwitch(realWorldButton.x, realWorldButton.y, false, realWorldButton.label);
+            drawSwitch(resetButton.x, resetButton.y, false, "Reiniciar");
+            drawSwitch(checkButton.x, checkButton.y, false, "Verificar Aprendizaje");
+            drawSwitch(400, 80, calentando, "Aplicar Calor"); // Posición del botón de calor
+
+            // Mostrar el quiz al final
+            if (!moduleQuizShown[4] && hielo.estado === 'vapor') {
+                showQuiz(4, 0);
+                moduleQuizShown[4] = true;
+            }
+        }
+        
+        // --- MÓDULO 5: LÓGICA Y DIBUJO ---
+        function runModule5() {
+            background(220);
+            drawToolbox();
+            drawChallengeCard();
+
+            // Actualizar e interactuar entre objetos
+            for(let i = 0; i < sandboxObjects.length; i++) {
+                sandboxObjects[i].update(); // Actualizar estado (ej. enfriamiento)
+                for(let j = i + 1; j < sandboxObjects.length; j++) {
+                    handleSandboxInteraction(sandboxObjects[i], sandboxObjects[j]);
+                }
+            }
+            
+            // Dibujar objetos
+            sandboxObjects.forEach(obj => obj.draw());
+
+            // Dibujar el objeto que se está arrastrando desde la caja
+            if (draggingItem) {
+                draggingItem.draw(mouseX, mouseY);
+            }
+        }
+        
+        // --- FUNCIONES DE DIBUJO AUXILIARES ---
+        function drawBlock({x, y, w, h, angle}, col) { 
+            push();
+            translate(x, y);
+            rotate(angle);
+            rectMode(CENTER);
+            fill(col); 
+            stroke(50); 
+            strokeWeight(2); 
+            rect(0, 0, w, h, 10);
+            pop();
+        }
+
+        function drawTempBar(obj, x, y, label) {
+            fill(255);
+            stroke(0);
+            rect(x, y, 200, 30);
+            let barWidth = map(obj.temp, -20, 120, 0, 200, true);
+            let barColorValue = map(obj.temp, -20, 120, 0, 255);
+            fill(255 - barColorValue, 150, barColorValue);
+            noStroke();
+            rect(x, y, barWidth, 30);
+            fill(0);
+            textSize(16);
+            textAlign(LEFT, CENTER);
+            text(`${label}: ${obj.temp.toFixed(1)}°C`, x, y - 15);
+        }
+
+        function drawVoltio(x, y, temp) {
+            let coldC = color(0, 150, 255);
+            let normalC = color(200, 200, 200);
+            let hotC = color(255, 50, 0);
+            let voltioColor = (temp < 20) ? lerpColor(coldC, normalC, map(temp, 0, 20, 0, 1)) : lerpColor(normalC, hotC, map(temp, 20, 100, 0, 1));
+            
+            fill(voltioColor);
+            stroke(50);
+            strokeWeight(4);
+            ellipse(x, y, voltio2.size, voltio2.size);
+            
+            // Ojos
+            fill(255); stroke(0); strokeWeight(1);
+            ellipse(x - 8, y - 8, 10, 10);
+            ellipse(x + 8, y - 8, 10, 10);
+            fill(0);
+            ellipse(x - 8, y - 8, 4, 4);
+            ellipse(x + 8, y - 8, 4, 4);
+
+            // Texto de temperatura
+            noStroke(); fill(0); textAlign(CENTER, CENTER); textSize(14);
+            text(`${temp.toFixed(1)}°C`, x, y - voltio2.size / 2 - 15);
+        }
+
+        function drawOlla(x, y, temp, label, isOnFire) {
+            if (isOnFire) {
+                noStroke();
+                fill(255, 100, 0, 100);
+                ellipse(x, y + 30, 90, 70);
+            }
+            fill(200);
+            stroke(0);
+            rect(x - 40, y, 80, 60);
+            fill(label === 'Agua' ? '#a2d2ff' : '#adb5bd');
+            rect(x - 35, y + 10, 70, 45);
+            fill(0);
+            noStroke();
+            textSize(16);
+            textAlign(CENTER, CENTER);
+            text(label, x, y - 20);
+            text(`${temp.toFixed(1)}°C`, x, y + 35);
+        }
+
+        function drawEstufa(x, y, isOn) {
+            fill(50);
+            rect(x - 50, y, 100, 20, 5);
+            if (isOn) {
+                fill(255, 150, 0, 150);
+                noStroke();
+                for (let i = 0; i < 3; i++) {
+                    ellipse(x + random(-25, 25), y - random(5, 15), random(10, 20), random(5, 10));
+                }
+            }
+        }
+
+        function drawSwitch(x, y, isOn, label) {
+            rectMode(CENTER);
+            fill(50);
+            rect(x, y, 160, 40, 5);
+            fill(isOn ? '#2ecc71' : '#e74c3c');
+            rect(x, y, 150, 30, 3);
+            noStroke();
+            fill(255);
+            textSize(14);
+            textAlign(CENTER, CENTER);
+            text(label, x, y);
+            rectMode(CORNER); // Reset rectMode
+        }
+        
+        // --- MÓDULO 2 FUNCIONES ESPECÍFICAS ---
+        function drawRadiationStation() {
+            let stationX = 75, stationW = 200;
+            fill(220); noStroke(); rect(stationX, 50, stationW, 450, 10);
+            textAlign(CENTER, CENTER); textSize(18); fill(0); text("Estación 1: Radiación", stationX + stationW / 2, 80);
+            
+            fill(80); rect(heatLamp.x - 40, heatLamp.y, 80, 20);
+            fill(heatLamp.on ? color(255,100,0) : color(150)); ellipse(heatLamp.x, heatLamp.y - 20, 60, 60);
+            drawSwitch(heatLamp.x, heatLamp.y + 50, heatLamp.on, "Lámpara");
+            
+            if (heatLamp.on) {
+                let d = dist(voltio2.x, voltio2.y, heatLamp.x, heatLamp.y - 20);
+                if(d < 250) voltio2.temp += 50 / d; 
+                stroke(255, 150, 0, 80); strokeWeight(2);
+                for(let i=0; i < 8; i++) { line(heatLamp.x, heatLamp.y-20, voltio2.x + random(-10,10), voltio2.y + random(-10,10)); }
+            }
+        }
+
+        function drawConductionStation() {
+            let stationX = 300, stationW = 200;
+            fill(220); noStroke(); rect(stationX, 50, stationW, 450, 10);
+            textAlign(CENTER, CENTER); textSize(18); fill(0); text("Estación 2: Conducción", stationX + stationW/2, 80);
+
+            fill(80); rect(heatPlate.x - 40, heatPlate.y, 80, 20); 
+            let rod = {x: heatPlate.x, y: heatPlate.y - 200, w: 20, h: 200};
+            if (heatPlate.on) { if(heatPlate.rodTemp < 200) heatPlate.rodTemp += 1; } 
+            else { if(heatPlate.rodTemp > 20) heatPlate.rodTemp -=1; }
+
+            for (let i = 0; i < rod.h; i++) {
+                let temp = map(i, 0, rod.h, heatPlate.rodTemp, 20);
+                let col = color(map(temp, 20, 200, 150, 255), map(temp, 20, 200, 150, 0), 150);
+                stroke(col); line(rod.x - rod.w/2, rod.y + i, rod.x + rod.w/2, rod.y + i);
+            }
+            drawSwitch(heatPlate.x, heatPlate.y + 50, heatPlate.on, "Placa");
+            
+            let touchingRod = (abs(voltio2.x - rod.x) < voltio2.size/2 + rod.w/2) && (voltio2.y > rod.y - voltio2.size/2 && voltio2.y < rod.y + rod.h + voltio2.size/2);
+            if (touchingRod) {
+                let rodContactTemp = map(voltio2.y - rod.y, 0, rod.h, 20, heatPlate.rodTemp);
+                if (rodContactTemp > voltio2.temp) {
+                    voltio2.temp += (rodContactTemp - voltio2.temp) * 0.1;
+                }
+            }
+        }
+
+        function drawConvectionStation() {
+            let stationX = 525, stationW = 200;
+            fill(220); noStroke(); rect(stationX, 50, stationW, 450, 10);
+            textAlign(CENTER, CENTER); textSize(18); fill(0); text("Estación 3: Convección", stationX + stationW/2, 80);
+
+            stroke(150); fill(240, 240, 255, 50);
+            rect(stationX + 10, 100, stationW - 20, 320);
+            
+            fill(convectionBox.heaterOn ? color(255,100,0): 80); rect(stationX + 50, 420, 100, 20);
+            
+            noStroke();
+            convectionBox.particles.forEach(p => {
+                if(convectionBox.heaterOn) {
+                    p.y -= map(p.y, 100, 420, 0.5, 2); // El aire caliente sube
+                    if(p.y < 100) p.y = 420; // Recircula por abajo
+                }
+                 let pCol = color(map(p.y, 100, 420, 255, 255), map(p.y, 100, 420, 200, 100), 100, 150);
+                fill(pCol);
+                ellipse(p.x, p.y, 8, 8);
+            });
+            
+            let isVoltioInBox = voltio2.x > stationX+10 && voltio2.x < stationX+stationW-10 && voltio2.y > 100 && voltio2.y < 420;
+            if(convectionBox.heaterOn && isVoltioInBox) {
+                voltio2.temp += 0.2;
+            }
+
+            drawSwitch(stationX + 100, 470, convectionBox.heaterOn, "Calefactor");
+        }
+        
+        // --- MÓDULO 5 FUNCIONES ESPECÍFICAS ---
+        // ... (resto de funciones de Sandbox, mouse, etc.) ...
+        
+        // --- LÓGICA DE EVENTOS (MOUSE, ETC.) ---
+        function mousePressed() {
+            // Botón de Aplicación Real (si es aplicable)
+            if (currentModule <= 4 && isMouseOver(realWorldButton, mouseX, mouseY)) {
+                showRealWorldApp();
+                return;
+            }
+
+            if (currentModule === 1) {
+                if (isMouseOver(hotBlock, mouseX, mouseY)) { hotBlock.dragging = true; hotBlock.offsetX = mouseX - hotBlock.x; hotBlock.offsetY = mouseY - hotBlock.y; }
+                if (isMouseOver(coldBlock, mouseX, mouseY)) { coldBlock.dragging = true; coldBlock.offsetX = mouseX - coldBlock.x; coldBlock.offsetY = mouseY - coldBlock.y; }
+                if (isMouseOver(resetButton, mouseX, mouseY)) { resetModule1State(); }
+                if (isMouseOver(checkButton, mouseX, mouseY)) { if (!moduleQuizShown[1]) showQuiz(1, 0); moduleQuizShown[1] = true; }
+            } else if (currentModule === 2) {
+                if(dist(mouseX,mouseY,voltio2.x,voltio2.y)<voltio2.size/2){voltio2.dragging=true;}
+                if(isMouseOver({x:heatLamp.x, y:heatLamp.y + 50, w: 160, h: 40}, mouseX, mouseY)) { heatLamp.on = !heatLamp.on; }
+                if(isMouseOver({x:heatPlate.x, y:heatPlate.y + 50, w: 160, h: 40}, mouseX, mouseY)) { heatPlate.on = !heatPlate.on; }
+                if(isMouseOver({x:625, y:470, w: 160, h: 40}, mouseX, mouseY)) { convectionBox.heaterOn = !convectionBox.heaterOn; }
+                if (isMouseOver(resetButton, mouseX, mouseY)) { resetModule2State(); }
+                if (isMouseOver(checkButton, mouseX, mouseY)) { if (!moduleQuizShown[2]) showQuiz(2, 0); moduleQuizShown[2] = true; }
+            } else if (currentModule === 3) {
+                 // Se actualizaron las coordenadas de los botones para que coincidan con la nueva disposición visual.
+                if(isMouseOver({x: 500, y: 555, w: 160, h: 40}, mouseX, mouseY)) { estufaGeneral.on = !estufaGeneral.on; }
+                if(isMouseOver({x: 325, y: 555, w: 160, h: 40}, mouseX, mouseY)) { resetModule3State(); }
+                if (isMouseOver({x: 675, y: 555, w: 160, h: 40}, mouseX, mouseY)) { 
+                    if (!moduleQuizShown[3]) showQuiz(3, 0); 
+                    moduleQuizShown[3] = true; 
+                }
+            } else if (currentModule === 4) {
+                if(isMouseOver({x: 400, y: 80, w: 160, h: 40}, mouseX, mouseY)) { calentando = !calentando; }
+                if(isMouseOver(resetButton, mouseX, mouseY)) { resetModule4State(); }
+                if(isMouseOver(checkButton, mouseX, mouseY)) { if(!moduleQuizShown[4]) showQuiz(4,0); moduleQuizShown[4]=true;}
+            } else if (currentModule === 5) {
+                 for(const item of toolboxItems) {
+                    if (isMouseOver({x: item.x, y: item.y, w: item.w, h: item.h+20}, mouseX, mouseY)) {
+                        draggingItem = { draw: (x,y) => { fill(200, 100); rect(x-25, y-25, 50,50,5); }, type: item.type }; return;
+                    }
+                }
+                for (let i = sandboxObjects.length - 1; i >= 0; i--) {
+                    let obj = sandboxObjects[i];
+                    if (isMouseOver(obj, mouseX, mouseY)) {
+                        obj.dragging = true;
+                        draggedSandboxObject = obj;
+                        obj.offsetX = mouseX - obj.x;
+                        obj.offsetY = mouseY - obj.y;
+                        return;
+                    }
+                }
+                if(isMouseOver(challengeButton, mouseX, mouseY)) {
+                    currentChallenge = (currentChallenge + 1) % challengeCards.length;
+                }
+            }
+        }
+        
+        function doubleClicked() {
+            if (currentModule === 5) {
+                for (let obj of sandboxObjects) {
+                    if (isMouseOver(obj, mouseX, mouseY)) {
+                        if (obj.type.includes('Block')) {
+                            obj.angle = (obj.angle + PI / 2) % TWO_PI;
+                        }
+                        if (obj.type === 'Lamp') {
+                            obj.on = !obj.on;
+                        }
+                    }
+                }
+            }
+        }
+
+        function mouseDragged() {
+            if (currentModule === 1) {
+                if(hotBlock.dragging){hotBlock.x=mouseX - hotBlock.offsetX; hotBlock.y=mouseY - hotBlock.offsetY;} 
+                if(coldBlock.dragging){coldBlock.x=mouseX - coldBlock.offsetX; coldBlock.y=mouseY - coldBlock.offsetY;} 
+            }
+            if (currentModule === 2) {
+                if(voltio2.dragging){voltio2.x=mouseX;voltio2.y=mouseY;}
+            }
+            if (currentModule === 5) {
+                 if(draggingItem) { draggingItem.x = mouseX; draggingItem.y = mouseY; }
+                 if(draggedSandboxObject) { 
+                     draggedSandboxObject.x = mouseX - draggedSandboxObject.offsetX;
+                     draggedSandboxObject.y = mouseY - draggedSandboxObject.offsetY; 
+                 }
+            }
+        }
+
+        function mouseReleased() {
+            if (currentModule === 1) { hotBlock.dragging=false; coldBlock.dragging=false; }
+            if (currentModule === 2) { voltio2.dragging=false; }
+            if (currentModule === 5) {
+                if (draggingItem) {
+                    if (mouseX > 120) { createSandboxObject(draggingItem.type, mouseX, mouseY); }
+                    draggingItem = null;
+                }
+                if(draggedSandboxObject) {
+                    if (draggedSandboxObject.x < 120) { // Si se arrastra de vuelta a la caja
+                        sandboxObjects = sandboxObjects.filter(obj => obj.id !== draggedSandboxObject.id);
+                    }
+                    draggedSandboxObject.dragging = false; 
+                    draggedSandboxObject = null;
+                }
+            }
+        }
+
+        // --- FUNCIONES DE UTILIDAD ---
+        function isMouseOver(obj, mx, my) {
+            let w = obj.size || obj.w;
+            let h = obj.size || obj.h;
+            let angle = obj.angle || 0;
+            
+            // Transforma las coordenadas del mouse al sistema local del objeto para manejar la rotación
+            let dx = mx - obj.x;
+            let dy = my - obj.y;
+            let localMouseX = dx * cos(-angle) - dy * sin(-angle);
+            let localMouseY = dx * sin(-angle) + dy * cos(-angle);
+
+            return (localMouseX > -w/2 && localMouseX < w/2 && localMouseY > -h/2 && localMouseY < h/2);
+        }
+
+        function isOverlapping(objA, objB) {
+            // Nota: Esta es una comprobación simple de AABB (caja delimitadora alineada con los ejes).
+            // No es precisa para rectángulos rotados, pero es suficiente para esta simulación.
+            return (abs(objA.x - objB.x) * 2 < (objA.w + objB.w)) &&
+                   (abs(objA.y - objB.y) * 2 < (objA.h + objB.h));
+        }
+
+        function showRealWorldApp() {
+            let data = realWorldData[currentModule];
+            if (data) {
+                realWorldImage.attribute('src', data.image);
+                realWorldText.html(data.text);
+                realWorldModal.style('display', 'flex');
+            }
+        }
+
+        function hideRealWorldApp() {
+            realWorldModal.style('display', 'none');
+        }
+        
+        // --- CÓDIGO RESTANTE (Gráficos, Moléculas, Sandbox) ---
+        // Se incluyen las funciones que faltan aquí para mantener la funcionalidad
+        function drawComparisonGraph(x, y, w, h, h1, h2) {
+            push();
+            translate(x, y);
+            fill(250);
+            stroke(200);
+            rect(0, 0, w, -h);
+            fill(0);
+            noStroke();
+            textAlign(CENTER, CENTER);
+            text("Tiempo", w / 2, 20);
+            push();
+            translate(-20, -h / 2);
+            rotate(-PI / 2);
+            text("Temperatura (°C)", 0, 0);
+            pop();
+            stroke(0, 0, 255);
+            fill(0, 0, 255);
+            text("Agua", 50, -h - 15);
+            stroke(255, 0, 0);
+            fill(255, 0, 0);
+            text("Hierro", 120, -h - 15);
+            strokeWeight(2);
+            noFill();
+            stroke(0, 0, 255);
+            beginShape();
+            h1.forEach((val, i) => vertex(map(i, 0, 300, 0, w), map(val, 20, 300, 0, -h, true)));
+            endShape();
+            stroke(255, 0, 0);
+            beginShape();
+            h2.forEach((val, i) => vertex(map(i, 0, 300, 0, w), map(val, 20, 300, 0, -h, true)));
+            endShape();
+            pop();
+        }
+
+        function drawBeakerWithMolecules() {
+            let beakerX = 200,
+                beakerY = 250;
+            fill(200, 200, 255, 100);
+            stroke(100);
+            rect(beakerX - 180, beakerY - 150, 360, 300);
+            stroke(50);
+            strokeWeight(4);
+            fill(255);
+            ellipse(beakerX, beakerY, 200, 200);
+            noStroke();
+            molecules.forEach(m => {
+                let d = dist(m.pos.x, m.pos.y, beakerX, beakerY);
+                if (d < 100) {
+                    fill(100, 150, 255);
+                    ellipse(m.pos.x, m.pos.y, 10, 10);
+                }
+            });
+        }
+
+        function drawTempGraph(x, y, history) {
+            push();
+            translate(x, y);
+            fill(250);
+            stroke(200);
+            rect(0, 0, 300, -250);
+            stroke(0);
+            line(0, 0, 300, 0);
+            line(0, 0, 0, -250);
+            fill(0);
+            noStroke();
+            textAlign(CENTER, CENTER);
+            text("Tiempo (Energía Añadida)", 150, 20);
+            push();
+            translate(-25, -125);
+            rotate(-PI / 2);
+            text("Temperatura (°C)", 0, 0);
+            pop();
+            let currentTemp = history[history.length - 1] || -20;
+            fill(0, 100);
+            textSize(12);
+            if (currentTemp < 0) text("Hielo", 150, -50);
+            else if (currentTemp == 0 && hielo.estado == 'fusion') text("Fusión", 150, -50);
+            else if (currentTemp > 0 && currentTemp < 100) text("Agua", 150, -150);
+            else if (currentTemp == 100 && hielo.estado == 'ebullicion') text("Ebullición", 150, -150);
+            else if (currentTemp > 100) text("Vapor", 150, -200);
+            stroke(255, 0, 0);
+            noFill();
+            strokeWeight(2);
+            beginShape();
+            history.forEach((t, i) => vertex(map(i, 0, 400, 0, 300), map(t, -20, 120, 0, -250)));
+            endShape();
+            fill(255, 0, 0);
+            let currentX = map(history.length, 0, 400, 0, 300);
+            let currentY = map(currentTemp, -20, 120, 0, -250);
+            ellipse(currentX, currentY, 10, 10);
+            pop();
+        }
+
+        function setupMolecules() {
+            molecules = [];
+            let spacing = 20;
+            let numMolecules = 150;
+            for (let i = 0; i < numMolecules; i++) {
+                molecules.push({
+                    pos: createVector(random(25, 375), random(120, 430)),
+                    vel: createVector(0, 0),
+                    basePos: createVector((i % 15) * spacing + 40, floor(i / 15) * spacing + 180)
+                });
+            }
+        }
+
+        function updateMolecules() {
+            let speedLimit = 0, chaos = 0;
+            if (hielo.estado === 'hielo') { speedLimit = 0; chaos = 0.5; } 
+            else if (hielo.estado === 'fusion') { speedLimit = 0.5; chaos = 1; }
+            else if (hielo.estado === 'agua') { speedLimit = 2; chaos = 2; }
+            else if (hielo.estado === 'ebullicion') { speedLimit = 5; chaos = 5; }
+            else if (hielo.estado === 'vapor') { speedLimit = 8; chaos = 10; }
+
+            molecules.forEach(m => {
+                if (hielo.estado === 'hielo') {
+                    m.pos.x = m.basePos.x + random(-chaos, chaos);
+                    m.pos.y = m.basePos.y + random(-chaos, chaos);
+                } else {
+                    m.vel.add(p5.Vector.random2D().mult(0.5));
+                    m.vel.limit(speedLimit);
+                    m.pos.add(m.vel);
+                    if (m.pos.x < 25 || m.pos.x > 375) m.vel.x *= -1;
+                    if (hielo.estado !== 'vapor' && (m.pos.y < 120 || m.pos.y > 430)) m.vel.y *= -1;
+                    else if (hielo.estado === 'vapor' && (m.pos.y < 20 || m.pos.y > 480)) m.vel.y *= -1;
+                }
+            });
+        }
+        
+        function setupToolbox() {
+            toolboxItems = [
+                {label: 'Bloque Caliente', type: 'HotBlock', x: 60, y: 80, w:80, h:50},
+                {label: 'Bloque Frio', type: 'ColdBlock', x: 60, y: 160, w:80, h:50},
+                {label: 'Bloque Madera', type: 'WoodBlock', x: 60, y: 240, w:80, h:50},
+                {label: 'Bloque Metal', type: 'MetalBlock', x: 60, y: 320, w:80, h:50},
+                {label: 'Voltio', type: 'Voltio', x: 60, y: 400, w:50, h:50},
+                {label: 'Lámpara', type: 'Lamp', x: 60, y: 480, w:80, h:50},
+            ];
+        }
+
+        function drawToolbox() {
+            fill(240); stroke(180); rect(0, 0, 120, height);
+            toolboxItems.forEach(item => {
+                fill(200); rect(item.x-item.w/2, item.y-item.h/2, item.w, item.h+20, 5); // Aumentar área de clic
+                fill(0); textAlign(CENTER,CENTER); textSize(12);
+                text(item.label, item.x, item.y+item.h/2 + 5);
+                if(item.type === 'HotBlock') { fill(255,100,100); rect(item.x-15, item.y-10, 30, 30, 5);}
+                if(item.type === 'ColdBlock') { fill(100,100,255); rect(item.x-15, item.y-10, 30, 30, 5);}
+                if(item.type === 'WoodBlock') { fill(139, 69, 19); rect(item.x-15, item.y-10, 30, 30, 5);}
+                if(item.type === 'MetalBlock') { fill(150); rect(item.x-15, item.y-10, 30, 30, 5);}
+                if(item.type === 'Voltio') { drawVoltio(item.x, item.y - 5, 20); }
+                if(item.type === 'Lamp') { fill(150); ellipse(item.x, item.y - 5, 30, 30); }
+            });
+        }
+        
+        function drawChallengeCard() {
+            fill(50);
+            // Se aumentó la altura del recuadro para darle más espacio al texto.
+            rect(200, 10, 580, 110, 10);
+            fill(255);
+            textAlign(LEFT, TOP);
+            textSize(14);
+            // Se corrigió el ancho del área de texto para que no se superponga con el botón.
+            text("Desafío Actual: " + challengeCards[currentChallenge], 210, 20, 390);
+            drawSwitch(challengeButton.x, challengeButton.y, false, "Nuevo Desafío");
+        }
+        
+        function handleSandboxInteraction(objA, objB) {
+            // Conducción
+            if (objA.type.includes('Block') && objB.type.includes('Block') && isOverlapping(objA, objB)) {
+                let totalConductivity = (objA.conductivity + objB.conductivity) / 2;
+                let tempDiff = objA.temp - objB.temp;
+                let transferRate = tempDiff * 0.01 * totalConductivity;
+                objA.temp -= transferRate;
+                objB.temp += transferRate;
+            }
+            // Radiación
+            if (objA.type === 'Lamp' && objA.on && (objB.type.includes('Block') || objB.type === 'Voltio')) {
+                let d = dist(objA.x, objA.y, objB.x, objB.y);
+                if (d < 250) objB.temp += (30 / d) * (1-d/250); // La radiación disminuye con la distancia
+            }
+             // Intercambio para manejar el caso contrario
+             if (objB.type === 'Lamp' && objB.on && (objA.type.includes('Block') || objA.type === 'Voltio')) {
+                let d = dist(objB.x, objB.y, objA.x, objA.y);
+                if (d < 250) objA.temp += (30 / d) * (1-d/250);
+            }
+        }
+
+        function createSandboxObject(type, x, y) {
+            let obj = {
+                id: random(10000), x, y, type, angle: 0, dragging: false, offsetX: 0, offsetY: 0,
+                update: function() {
+                    // Enfriamiento ambiental
+                    if (this.temp !== undefined) {
+                        this.temp += (20 - this.temp) * 0.0001;
+                    }
+                },
+                draw: function() {
+                    let baseColor;
+                    let textColor = 0;
+                    
+                    // Dibujar el cuerpo del objeto
+                    push();
+                    translate(this.x, this.y);
+                    rotate(this.angle);
+                    rectMode(CENTER);
+
+                    if (this.type.includes('Block')) {
+                        if(this.type === 'HotBlock') { baseColor = color(255,100,100); }
+                        else if(this.type === 'ColdBlock') { baseColor = color(100,100,255); }
+                        else if(this.type === 'WoodBlock') { baseColor = lerpColor(color(139, 69, 19), color(87, 35, 0), map(this.temp, 20, 100, 0, 1, true)); textColor = 255; }
+                        else if(this.type === 'MetalBlock') { baseColor = lerpColor(color(150), color(255,50,0), map(this.temp, 20, 100, 0, 1, true)); }
+                        fill(baseColor);
+                        stroke(50);
+                        rect(0, 0, this.w, this.h, 5);
+                    }
+                    pop();
+
+                    // Dibujar elementos adicionales (como Voltio) o texto (que no debe rotar)
+                    if (this.type === 'Voltio') {
+                        drawVoltio(this.x, this.y, this.temp);
+                    } else if (this.type === 'Lamp') {
+                        fill(this.on ? color(255,220,0) : color(150));
+                        stroke(50);
+                        ellipse(this.x, this.y, 60, 60);
+                        if(this.on) {
+                             noFill(); stroke(255, 220, 0, 80); strokeWeight(3);
+                             for(let i=0; i < 8; i++) {
+                                 let angle = random(TWO_PI);
+                                 line(this.x, this.y, this.x + cos(angle)*random(40,80), this.y + sin(angle)*random(40,80));
+                             }
+                        }
+                    } else if (this.type.includes('Block')) {
+                        fill(textColor);
+                        noStroke();
+                        textAlign(CENTER, CENTER);
+                        text(`${this.temp.toFixed(1)}°C`, this.x, this.y);
+                    }
+                }
+            };
+            if(type.includes('Block')) { obj.w = 100; obj.h = 40; }
+            if(type === 'HotBlock') { obj.temp = 80; obj.conductivity = 0.8;}
+            if(type === 'ColdBlock') { obj.temp = 10; obj.conductivity = 0.8;}
+            if(type === 'WoodBlock') { obj.temp = 20; obj.conductivity = 0.1;}
+            if(type === 'MetalBlock') { obj.temp = 20; obj.conductivity = 1.0;}
+            if(type === 'Voltio') { obj.w = 40; obj.h = 40; obj.size = 40; obj.temp = 15; }
+            if(type === 'Lamp') { obj.on = false; obj.w = 60; obj.h = 60; }
+            sandboxObjects.push(obj);
+        }
+
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
